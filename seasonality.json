@@ -1,0 +1,47 @@
+{
+  "Cashew": {
+    "best_month": 3,
+    "worst_month": 3,
+    "note": "Based on 65 data points"
+  },
+  "Almond": {
+    "best_month": 3,
+    "worst_month": 3,
+    "note": "Based on 65 data points"
+  },
+  "Raisins": {
+    "best_month": 3,
+    "worst_month": 3,
+    "note": "Based on 65 data points"
+  },
+  "Pistachio": {
+    "best_month": 3,
+    "worst_month": 3,
+    "note": "Based on 65 data points"
+  },
+  "Anjeer": {
+    "best_month": 3,
+    "worst_month": 3,
+    "note": "Based on 65 data points"
+  },
+  "Walnuts": {
+    "best_month": 3,
+    "worst_month": 3,
+    "note": "Based on 65 data points"
+  },
+  "Dried Dates": {
+    "best_month": 3,
+    "worst_month": 3,
+    "note": "Based on 60 data points"
+  },
+  "Dried Apricots": {
+    "best_month": 3,
+    "worst_month": 3,
+    "note": "Based on 60 data points"
+  },
+  "Makhana": {
+    "best_month": 3,
+    "worst_month": 3,
+    "note": "Based on 56 data points"
+  }
+}

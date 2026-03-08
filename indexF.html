@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pooja Dry Fruit — Pricing Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styleF.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="site-header">
+    <div>
+      <h1>🌰 Pooja <em>Dry Fruit</em> Pricing</h1>
+      <p class="tagline">Easy Ship · Launch price to get reviews · Steady price to grow</p>
+    </div>
+    <div class="header-right">
+      <!-- Global packaging cost -->
+      <div class="pkg-bar">
+        <label class="pkg-label" for="packaging-inp">📦 Packaging cost per pack</label>
+        <div class="inp-wrap pkg-inp-wrap">
+          <span class="inp-sym">₹</span>
+          <input type="number" id="packaging-inp" min="0" step="1" placeholder="0" title="Cost of pouch + label per pack. Applied to all products.">
+        </div>
+        <span class="pkg-hint">pouch + label · applies to all</span>
+      </div>
+      <div class="banner fallback" id="banner">
+        <span class="dot"></span>
+        <span id="banner-text">Loading…</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- Seller modal -->
+<div class="modal-overlay" id="sellerModal">
+  <div class="modal">
+    <h3 id="modalTitle">Competitors</h3>
+    <div class="modal-sub" id="modalSub"></div>
+    <div id="modalBody"></div>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script src="scriptF.js"></script>
+</body>
+</html>

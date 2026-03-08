@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pooja Dry Fruit — Pricing Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink:      #1a1410;
+  --ink2:     #4a3f32;
+  --ink3:     #8a7a68;
+  --paper:    #fdfaf5;
+  --paper2:   #f5efe4;
+  --paper3:   #ede4d5;
+  --border:   #ddd3c0;
+  --border2:  #c9bca8;
+  --accent:   #b84000;
+  --amber:    #c97a00;
+  --green:    #1a6235;
+  --green-bg: #edf7f1;
+  --green-bd: #9fd4b5;
+  --red:      #a81c1c;
+  --red-bg:   #fdf0f0;
+  --red-bd:   #f0aaaa;
+  --yellow:   #7a5200;
+  --yellow-bg:#fef6e4;
+  --yellow-bd:#f0c870;
+  --blue:     #1a4f90;
+  --mono: 'DM Mono', monospace;
+  --serif:'Fraunces', serif;
+  --sans: 'DM Sans', sans-serif;
+  --r: 12px; --r-sm: 8px;
+  --shadow: 0 1px 8px rgba(80,50,20,.09), 0 4px 24px rgba(80,50,20,.06);
+  --shadow-lg: 0 8px 40px rgba(80,50,20,.14);
+}
+body { font-family:var(--sans); background:var(--paper); color:var(--ink); min-height:100vh; padding:36px 20px 100px; line-height:1.5; }
+body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E"); }
+.wrap { max-width:1200px; margin:0 auto; position:relative; z-index:1; }
+
+/* HEADER */
+.site-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:26px; flex-wrap:wrap; gap:14px; }
+h1 { font-family:var(--serif); font-size:34px; font-weight:700; line-height:1.1; }
+h1 em { font-style:italic; color:var(--accent); }
+.tagline { font-family:var(--mono); font-size:12px; color:var(--ink3); margin-top:5px; }
+.banner { display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:100px; font-family:var(--mono); font-size:11px; border:1.5px solid; }
+.banner.live { background:var(--green-bg); color:var(--green); border-color:var(--green-bd); }
+.banner.fallback { background:var(--yellow-bg); color:var(--amber); border-color:var(--yellow-bd); }
+.dot { width:6px; height:6px; border-radius:50%; background:currentColor; animation:pulse 2s ease-in-out infinite; display:inline-block; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+/* CONTROLS */
+.controls { background:var(--paper2); border:1.5px solid var(--border); border-radius:var(--r); padding:18px 24px; margin-bottom:24px; box-shadow:var(--shadow); }
+.ctrl-head { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.ctrl-title { font-family:var(--mono); font-size:10px; color:var(--ink3); text-transform:uppercase; letter-spacing:2px; }
+.ctrl-sub { font-family:var(--mono); font-size:10px; color:white; background:var(--accent); padding:3px 10px; border-radius:100px; }
+.sliders { display:flex; flex-wrap:wrap; gap:12px 32px; }
+.slider-row { display:flex; align-items:center; gap:10px; }
+.slider-tag { font-family:var(--mono); font-size:11px; background:var(--paper3); border:1px solid var(--border); border-radius:6px; padding:3px 9px; color:var(--ink2); min-width:38px; text-align:center; }
+.profit-val { font-family:var(--mono); font-size:14px; font-weight:500; color:var(--accent); min-width:36px; }
+
+/* RANGE INPUTS — unified */
+input[type=range] { -webkit-appearance:none; height:3px; border-radius:3px; background:var(--border2); outline:none; cursor:pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); border:2px solid white; box-shadow:0 0 0 2px var(--accent); cursor:pointer; transition:transform .15s; }
+input[type=range]:hover::-webkit-slider-thumb { transform:scale(1.2); }
+.slider-row input[type=range] { width:110px; }
+.full-slider { width:100%; display:block; }
+
+/* GRID */
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:18px; }
+
+/* CARD */
+.card { background:var(--paper); border:1.5px solid var(--border); border-radius:var(--r); overflow:visible; box-shadow:var(--shadow); transition:box-shadow .2s, border-color .2s, transform .2s; animation:fadeUp .4s ease both; }
+.card:hover { box-shadow:var(--shadow-lg); border-color:var(--border2); transform:translateY(-3px); }
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+.card-header { padding:14px 18px; display:flex; justify-content:space-between; align-items:center; background:var(--paper2); border-bottom:1.5px solid var(--border); }
+.card-name { font-family:var(--serif); font-size:20px; font-weight:700; }
+.card-hindi { font-family:var(--mono); font-size:11px; color:var(--ink3); margin-top:2px; }
+.badge { font-family:var(--mono); font-size:10px; font-weight:500; padding:4px 12px; border-radius:100px; border:1.5px solid; white-space:nowrap; }
+.badge-green  { background:var(--green-bg);  color:var(--green);  border-color:var(--green-bd); }
+.badge-yellow { background:var(--yellow-bg); color:var(--amber);  border-color:var(--yellow-bd); }
+.badge-red    { background:var(--red-bg);    color:var(--red);    border-color:var(--red-bd); }
+.badge-gray   { background:var(--paper3); color:var(--ink3); border-color:var(--border); }
+
+.card-body { padding:16px 18px; overflow:visible; }
+
+/* COST INPUT */
+.input-row { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+.input-row label { font-size:12px; color:var(--ink3); font-weight:600; white-space:nowrap; }
+.inp-wrap { position:relative; flex:1; }
+.inp-sym { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--ink3); font-family:var(--mono); font-size:13px; pointer-events:none; }
+.inp-wrap input { width:100%; padding:9px 10px 9px 26px; border:1.5px solid var(--border); border-radius:var(--r-sm); font-size:15px; font-weight:700; color:var(--ink); background:var(--paper); outline:none; transition:border-color .15s; font-family:var(--mono); }
+.inp-wrap input:focus { border-color:var(--accent); }
+.kg-label { font-family:var(--mono); font-size:12px; color:var(--ink3); }
+
+/* WEIGHT TABS */
+.wtabs { display:flex; gap:5px; margin-bottom:14px; }
+.wtab { flex:1; text-align:center; padding:7px 2px; border-radius:var(--r-sm); border:1.5px solid var(--border); font-family:var(--mono); font-size:11px; cursor:pointer; color:var(--ink3); background:var(--paper); transition:all .12s; }
+.wtab.active { background:var(--accent); border-color:var(--accent); color:white; }
+.wtab:hover:not(.active) { border-color:var(--accent); color:var(--accent); }
+
+/* PER-CARD PROFIT SLIDER */
+.profit-target { background:var(--paper2); border:1.5px solid var(--border); border-radius:var(--r-sm); padding:14px 16px; margin-bottom:14px; }
+.pt-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.pt-label { font-family:var(--mono); font-size:10px; color:var(--ink3); text-transform:uppercase; letter-spacing:1.5px; }
+.pt-val { font-family:var(--mono); font-size:15px; font-weight:500; color:white; background:var(--accent); padding:3px 12px; border-radius:100px; }
+.pt-ticks { display:flex; justify-content:space-between; margin-top:6px; }
+.pt-ticks span { font-family:var(--mono); font-size:10px; color:var(--ink3); }
+.pt-note { font-size:11px; color:var(--ink3); text-align:center; margin-top:8px; font-style:italic; }
+
+/* PROFIT CHIPS - FIXED TOOLTIP POSITIONING */
+.profit-summary { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px; }
+.profit-chip { 
+  background:var(--paper2); 
+  border:1.5px solid var(--border); 
+  border-radius:var(--r-sm); 
+  padding:10px; 
+  text-align:center;
+  overflow: visible !important;
+  position: relative;
+}
+.pc-label { font-family:var(--mono); font-size:9px; color:var(--ink3); text-transform:uppercase; letter-spacing:1.2px; margin-bottom:4px; }
+.pc-val { 
+  font-family:var(--mono); 
+  font-size:15px; 
+  font-weight:500; 
+  position: relative;
+  cursor: help;
+  border-bottom: 1px dotted var(--ink3);
+  display: inline-block;
+  z-index: 10;
+}
+
+/* Tooltip styling - fixed positioning */
+.pc-val:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 9999;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  margin-bottom: 10px;
+  border: 1px solid var(--border2);
+  max-width: 300px;
+  white-space: normal;
+  word-wrap: break-word;
+  text-align: center;
+  line-height: 1.5;
+  font-family: var(--mono);
+  letter-spacing: 0.3px;
+}
+
+/* Tooltip arrow */
+.pc-val:hover::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 6px;
+  border-style: solid;
+  border-color: var(--ink) transparent transparent transparent;
+  z-index: 10000;
+  margin-bottom: -2px;
+  pointer-events: none;
+}
+
+.pc-val.good { color:var(--green); } 
+.pc-val.warn { color:var(--amber); } 
+.pc-val.bad { color:var(--red); } 
+.pc-val.neutral { color:var(--ink2); }
+
+/* FEE BREAKDOWN */
+.fee-details { background:var(--paper2); border:1.5px solid var(--border); border-radius:var(--r-sm); margin-bottom:14px; overflow:hidden; }
+.fee-details summary { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; cursor:pointer; list-style:none; font-family:var(--mono); font-size:11px; color:var(--accent); font-weight:500; user-select:none; }
+.fee-details summary::-webkit-details-marker { display:none; }
+.fee-details summary::after { content:'﹢'; font-size:14px; }
+.fee-details[open] summary::after { content:'﹣'; }
+.total-inline { font-size:11px; color:var(--ink2); font-weight:600; }
+.fee-rows { padding:0 14px 10px; }
+.brow { display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border-radius:6px; margin-bottom:3px; font-size:12px; }
+.brow .lbl { color:var(--ink2); }
+.brow .amt { font-family:var(--mono); font-weight:500; color:var(--ink); }
+.brow.mama { background:#f0eaff; } .brow.mama .amt { color:#5a2d91; }
+.brow.you  { background:var(--green-bg); } .brow.you .amt { color:var(--green); }
+.brow.amz  { background:var(--yellow-bg); }
+.brow.ship { background:#eef4ff; } .brow.ship .amt { color:var(--blue); }
+.fee-total-row { display:flex; justify-content:space-between; align-items:center; padding:10px; border-top:1.5px dashed var(--border); margin-top:4px; font-size:13px; font-weight:600; color:var(--ink2); }
+.fee-total-row .amt { font-family:var(--mono); font-size:15px; font-weight:700; color:var(--ink); }
+
+/* LIST PRICE */
+.list-box { background:var(--ink); border-radius:var(--r-sm); padding:16px; text-align:center; margin-bottom:14px; }
+.list-label { font-family:var(--mono); font-size:10px; color:#888; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:4px; }
+.list-price { font-family:var(--serif); font-size:44px; font-weight:700; color:white; line-height:1.1; }
+.list-sub { font-family:var(--mono); font-size:12px; margin-top:6px; min-height:18px; }
+.list-sub.good { color:#4ade80; } .list-sub.warn { color:#fbbf24; } .list-sub.bad { color:#f87171; }
+
+/* QUICK STATS */
+.quick-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px; }
+.stat { background:var(--paper2); border:1.5px solid var(--border); border-radius:var(--r-sm); padding:10px; text-align:center; }
+.stat-label { font-family:var(--mono); font-size:9px; color:var(--ink3); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+.stat-value { font-family:var(--mono); font-size:13px; font-weight:600; color:var(--ink); }
+.stat-value.good { color:var(--green); } .stat-value.warn { color:var(--amber); } .stat-value.bad { color:var(--red); }
+
+/* MARKET BOX */
+.market-box { background:var(--paper2); border:1.5px solid var(--border); border-radius:var(--r-sm); padding:12px 14px; margin-bottom:14px; }
+.market-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.market-top-label { font-family:var(--mono); font-size:11px; color:var(--ink2); font-weight:600; }
+.mvals { display:flex; gap:16px; }
+.mval { text-align:center; }
+.mval span { display:block; font-family:var(--mono); font-size:9px; color:var(--ink3); text-transform:uppercase; margin-bottom:3px; }
+.mval b { font-family:var(--mono); font-size:13px; font-weight:600; color:var(--ink); }
+.market-note { font-size:11px; font-weight:500; margin-top:6px; }
+.see-sellers { font-family:var(--mono); font-size:10px; color:var(--blue); cursor:pointer; text-decoration:underline; margin-left:4px; }
+
+/* POSITIONING GUIDE */
+.pos-title { font-family:var(--mono); font-size:10px; color:var(--ink3); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:8px; }
+.pos-guide { border-radius:var(--r-sm); overflow:hidden; border:1.5px solid var(--border); }
+.pos-row { display:flex; align-items:center; padding:9px 12px; gap:10px; font-size:12px; border-bottom:1px solid rgba(0,0,0,.05); }
+.pos-row:last-child { border-bottom:none; }
+.pos-icon { font-size:14px; min-width:20px; }
+.pos-info { flex:1; }
+.pos-name { font-weight:700; font-size:12px; }
+.pos-desc { font-size:10px; margin-top:1px; opacity:.65; font-family:var(--mono); }
+.pos-price { font-family:var(--mono); font-size:14px; font-weight:700; white-space:nowrap; }
+.pos-row.entry   { background:#f0fdf5; } .pos-row.entry   .pos-price { color:var(--green); }
+.pos-row.sweet   { background:#eff6ff; } .pos-row.sweet   .pos-price { color:var(--blue); }
+.pos-row.premium { background:#fdf4ff; } .pos-row.premium .pos-price { color:#7c3aed; }
+.pos-row.yours   { background:var(--ink); }
+.pos-row.yours .pos-name { color:white; }
+.pos-row.yours .pos-desc { color:#999; opacity:1; }
+.pos-row.yours .pos-price { color:#4ade80; }
+
+/* MODAL */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(20,14,8,.65); z-index:1000; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(4px); }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--paper); border:1.5px solid var(--border); border-radius:var(--r); padding:26px; max-width:500px; width:100%; max-height:88vh; overflow-y:auto; box-shadow:var(--shadow-lg); }
+.modal h3 { font-family:var(--serif); font-size:20px; margin-bottom:4px; }
+.modal-sub { font-family:var(--mono); font-size:12px; color:var(--ink3); margin-bottom:18px; }
+.seller-row { display:flex; justify-content:space-between; align-items:flex-start; padding:12px 0; border-bottom:1px solid var(--border); gap:12px; }
+.seller-row:last-child { border-bottom:none; }
+.seller-brand { font-weight:700; font-size:13px; }
+.seller-title { font-family:var(--mono); font-size:11px; color:var(--ink3); margin-top:2px; line-height:1.4; }
+.seller-meta  { font-family:var(--mono); font-size:11px; color:var(--amber); margin-top:3px; }
+.seller-price { font-family:var(--mono); font-size:16px; font-weight:700; color:var(--blue); white-space:nowrap; }
+.modal-close { margin-top:18px; width:100%; padding:12px; background:var(--ink); color:white; border:none; border-radius:var(--r-sm); font-size:14px; font-weight:600; cursor:pointer; font-family:var(--sans); transition:background .15s; }
+.modal-close:hover { background:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="site-header">
+    <div>
+      <h1>🌰 Pooja <em>Dry Fruit</em> Pricing</h1>
+      <p class="tagline">Easy Ship · Set your profit → see what to list on Amazon.in</p>
+    </div>
+    <div class="banner fallback" id="banner">
+      <span class="dot"></span>
+      <span id="banner-text">Loading…</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl-head">
+      <span class="ctrl-title">Default profit targets (₹ per pack)</span>
+      <span class="ctrl-sub">override per card ↓</span>
+    </div>
+    <div class="sliders" id="sliders"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="modal-overlay" id="sellerModal">
+  <div class="modal">
+    <h3 id="modalTitle">Competitors</h3>
+    <div class="modal-sub" id="modalSub"></div>
+    <div id="modalBody"></div>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+var PRODUCTS = [
+  { name:'Cashew',         hindi:'Kaju',     cost:920  },
+  { name:'Almond',         hindi:'Badam',    cost:870  },
+  { name:'Raisins',        hindi:'Kishmish', cost:460  },
+  { name:'Pistachio',      hindi:'Pista',    cost:1080 },
+  { name:'Anjeer',         hindi:'Anjeer',   cost:930  },
+  { name:'Walnuts',        hindi:'Akhrot',   cost:1420 },
+  { name:'Dried Dates',    hindi:'Chhuara',  cost:220  },
+  { name:'Dried Apricots', hindi:'Jardalu',  cost:400  },
+  { name:'Makhana',        hindi:'Makhana',  cost:1100 }
+];
+
+var WEIGHTS = [
+  { wg:100,  label:'100g', profit:15 },
+  { wg:200,  label:'200g', profit:22 },
+  { wg:250,  label:'250g', profit:28 },
+  { wg:500,  label:'500g', profit:40 },
+  { wg:1000, label:'1kg',  profit:65 }
+];
+
+var DEFAULT_WEIGHT = 250;
+var GST = 0.18;
+var MARKET = null;
+var SEL = {};
+
+var FALLBACK = {
+  'Cashew':         {'100':{avg:169,min:99, max:280,sellers:[]},'200':{avg:279,min:159,max:449,sellers:[]},'250':{avg:339,min:199,max:560,sellers:[]},'500':{avg:599,min:349,max:950,sellers:[]},'1000':{avg:1099,min:649,max:1800,sellers:[]}},
+  'Almond':         {'100':{avg:159,min:89, max:249,sellers:[]},'200':{avg:259,min:149,max:399,sellers:[]},'250':{avg:319,min:189,max:499,sellers:[]},'500':{avg:579,min:349,max:899,sellers:[]},'1000':{avg:1049,min:649,max:1699,sellers:[]}},
+  'Raisins':        {'100':{avg:89, min:49, max:149,sellers:[]},'200':{avg:139,min:79, max:239,sellers:[]},'250':{avg:169,min:99, max:299,sellers:[]},'500':{avg:299,min:179,max:549,sellers:[]},'1000':{avg:549, min:299,max:999, sellers:[]}},
+  'Pistachio':      {'100':{avg:199,min:99, max:329,sellers:[]},'200':{avg:319,min:189,max:519,sellers:[]},'250':{avg:389,min:249,max:649,sellers:[]},'500':{avg:699,min:449,max:1199,sellers:[]},'1000':{avg:1299,min:849,max:2199,sellers:[]}},
+  'Anjeer':         {'100':{avg:149,min:79, max:249,sellers:[]},'200':{avg:229,min:129,max:399,sellers:[]},'250':{avg:279,min:169,max:499,sellers:[]},'500':{avg:519,min:299,max:899,sellers:[]},'1000':{avg:949, min:549,max:1599,sellers:[]}},
+  'Walnuts':        {'100':{avg:159,min:89, max:279,sellers:[]},'200':{avg:249,min:139,max:439,sellers:[]},'250':{avg:309,min:179,max:549,sellers:[]},'500':{avg:579,min:329,max:999,sellers:[]},'1000':{avg:1049,min:599,max:1799,sellers:[]}},
+  'Dried Dates':    {'100':{avg:109,min:59, max:199,sellers:[]},'200':{avg:169,min:99, max:319,sellers:[]},'250':{avg:209,min:129,max:399,sellers:[]},'500':{avg:389,min:229,max:749,sellers:[]},'1000':{avg:699, min:399,max:1299,sellers:[]}},
+  'Dried Apricots': {'100':{avg:109,min:59, max:199,sellers:[]},'200':{avg:169,min:99, max:319,sellers:[]},'250':{avg:209,min:129,max:399,sellers:[]},'500':{avg:389,min:229,max:749,sellers:[]},'1000':{avg:699, min:399,max:1299,sellers:[]}},
+  'Makhana':        {'100':{avg:169,min:99, max:299,sellers:[]},'200':{avg:279,min:169,max:499,sellers:[]},'250':{avg:349,min:219,max:649,sellers:[]},'500':{avg:649,min:399,max:1199,sellers:[]},'1000':{avg:1099,min:649,max:1999,sellers:[]}}
+};
+
+// ─── FEE MODEL — verified against Amazon Seller Central ──────────────────────
+function referralRate(price) {
+  if (price <= 300)  return 0.00;
+  if (price <= 500)  return 0.06;
+  if (price <= 1000) return 0.08;
+  return 0.09;
+}
+function closingFee(price) {
+  // Exception category (dry fruits / grocery)
+  if (price <= 500)  return 13;
+  if (price <= 1000) return 26;
+  return 71;
+}
+function easyShipFee(wg) {
+  if (wg <= 500)  return 65;
+  if (wg <= 1000) return 85;
+  if (wg <= 2000) return 122;
+  if (wg <= 5000) return 122 + 34 * Math.ceil((wg - 2000) / 1000);
+  return 122 + 102 + 18 * Math.ceil((wg - 5000) / 1000);
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function gid(id) { return document.getElementById(id); }
+function fmt(n)  { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+function wLbl(wg){ return wg >= 1000 ? (wg/1000) + 'kg' : wg + 'g'; }
+
+function el(tag, cls, txt) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt !== undefined && txt !== null) e.textContent = txt;
+  return e;
+}
+
+function getMkt(name, wg) {
+  var src = MARKET || FALLBACK;
+  if (src[name] && src[name][String(wg)]) return src[name][String(wg)];
+  return null;
+}
+
+function getDefaultProfit(wg) {
+  for (var i = 0; i < WEIGHTS.length; i++) {
+    if (WEIGHTS[i].wg === wg) return WEIGHTS[i].profit;
+  }
+  return 28;
+}
+
+function getGlobalProfit(wg) {
+  var s = gid('gsl-' + wg);
+  return s ? parseInt(s.value) : getDefaultProfit(wg);
+}
+
+// ─── CORE CALC — profit-target model ─────────────────────────────────────────
+function compute(costPerKg, desiredProfit, wg) {
+  var mamaCost = Math.round(costPerKg * wg / 1000);
+  var ship     = easyShipFee(wg);
+  var price    = mamaCost + desiredProfit + ship + 30;
+
+  for (var i = 0; i < 40; i++) {
+    var rate   = referralRate(price);
+    var refFee = price * rate;
+    var close  = closingFee(price);
+    var fees   = (refFee + close + ship) * (1 + GST);
+    var needed = mamaCost + desiredProfit + fees;
+    price = price + (needed - price) * 0.5;
+  }
+
+  // Only snap to X9 price if rounding adds <= 5 rupees over desired profit
+  var snapped   = Math.ceil(price / 10) * 10 - 1;
+  var listPrice = (snapped - price <= 5) ? snapped : Math.round(price);
+  var rate    = referralRate(listPrice);
+  var refFee  = Math.round(listPrice * rate);
+  var refGst  = Math.round(refFee * GST);
+  var cFee    = closingFee(listPrice);
+  var cGst    = Math.round(cFee * GST);
+  var totalFees = refFee + refGst + cFee + cGst + ship;
+  var totalCost = mamaCost + totalFees;
+  var profit    = listPrice - totalCost;
+  var margin    = listPrice > 0 ? Math.round((profit / listPrice) * 100) : 0;
+  var roi       = mamaCost > 0 ? Math.round((profit / mamaCost) * 100) : 0;
+
+  return { mamaCost:mamaCost, rate:rate, refFee:refFee, refGst:refGst,
+           cFee:cFee, cGst:cGst, ship:ship, totalFees:totalFees,
+           totalCost:totalCost, listPrice:listPrice, profit:profit,
+           margin:margin, roi:roi };
+}
+
+function getDecision(profit) {
+  if (profit >= 30) return { text:'🔥 MUST LIST', cls:'badge-green'  };
+  if (profit >= 15) return { text:'✅ GOOD',       cls:'badge-green'  };
+  if (profit >= 5)  return { text:'⚠️ MAYBE',      cls:'badge-yellow' };
+  if (profit >= 0)  return { text:'⚪ BREAK EVEN', cls:'badge-yellow' };
+  return                   { text:"❌ DON'T LIST", cls:'badge-red'    };
+}
+
+// ─── UPDATE CARD ──────────────────────────────────────────────────────────────
+function updateCard(idx) {
+  var p   = PRODUCTS[idx];
+  var wg  = SEL[idx] || DEFAULT_WEIGHT;
+  var mkt = getMkt(p.name, wg);
+
+  // Per-card slider value
+  var psl = gid('psl-' + idx);
+  var desiredProfit = psl ? parseInt(psl.value) : getGlobalProfit(wg);
+
+  // Update slider display
+  var ptv = gid('pt-val-' + idx);
+  if (ptv) ptv.textContent = fmt(desiredProfit);
+
+  // Market prices
+  var mktTitle = gid('mkt-title-' + idx);
+  if (mktTitle) mktTitle.textContent = 'Competitors (' + wLbl(wg) + '):';
+  var mMin = gid('m-min-'+idx); if (mMin) mMin.textContent = mkt ? fmt(mkt.min) : '—';
+  var mAvg = gid('m-avg-'+idx); if (mAvg) mAvg.textContent = mkt ? fmt(mkt.avg) : '—';
+  var mMax = gid('m-max-'+idx); if (mMax) mMax.textContent = mkt ? fmt(mkt.max) : '—';
+
+  // Market note
+  var note = gid('mkt-note-' + idx);
+  if (note) {
+    if (mkt && mkt.premium_count >= 3) {
+      note.style.color = 'var(--green)';
+      note.innerHTML = '⭐ ' + mkt.premium_count + ' premium sellers (4.0+★, 250+ reviews) <span class="see-sellers" onclick="openModal(' + idx + ',' + wg + ')">See who →</span>';
+    } else if (mkt && mkt.sellers && mkt.sellers.length) {
+      note.style.color = 'var(--amber)';
+      note.innerHTML = '⚠️ Showing all sellers <span class="see-sellers" onclick="openModal(' + idx + ',' + wg + ')">See who →</span>';
+    } else {
+      note.textContent = '';
+    }
+  }
+
+  // Get cost
+  var costInput = gid('ci-' + idx);
+  var cost = costInput ? parseFloat(costInput.value) : 0;
+  var badge = gid('badge-' + idx);
+
+  if (!cost || isNaN(cost)) {
+    if (badge) { badge.textContent = '—'; badge.className = 'badge badge-gray'; }
+    var blanks = ['b-mama-','b-you-','b-ref-','b-refgst-','b-close-','b-closegst-','b-ship-','b-total-','lp-'];
+    for (var b = 0; b < blanks.length; b++) { var e = gid(blanks[b]+idx); if (e) e.textContent = '—'; }
+    var bml = gid('b-mama-lbl-'+idx); if (bml) bml.textContent = "Mama's cost (" + wLbl(wg) + ')';
+    var br  = gid('b-rate-'+idx); if (br) br.textContent = '—';
+    var ls  = gid('ls-'+idx); if (ls) { ls.textContent = ''; ls.className = 'list-sub'; }
+    var fi  = gid('fee-summary-'+idx); if (fi) fi.textContent = '';
+    var chips = ['pc-profit-','pc-pct-','pc-roi-'];
+    for (var c = 0; c < chips.length; c++) { var ce = gid(chips[c]+idx); if (ce) { ce.textContent = '—'; ce.className = 'pc-val neutral'; } }
+    var stats = ['qs-roi-','qs-beat-','qs-demand-'];
+    for (var s = 0; s < stats.length; s++) { var se = gid(stats[s]+idx); if (se) { se.textContent = '—'; se.className = 'stat-value'; } }
+    var pg = gid('pos-'+idx); if (pg) pg.innerHTML = '';
+    return;
+  }
+
+  var c = compute(cost, desiredProfit, wg);
+  var dec = getDecision(c.profit);
+  if (badge) { badge.textContent = dec.text; badge.className = 'badge ' + dec.cls; }
+
+  // Fee rows
+  var bml2 = gid('b-mama-lbl-'+idx); if (bml2) bml2.textContent = "Mama's cost (" + wLbl(wg) + ')';
+  var em = gid('b-mama-'+idx);     if (em) em.textContent = fmt(c.mamaCost);
+  var ey = gid('b-you-'+idx);      if (ey) ey.textContent = fmt(Math.max(0, c.profit));
+  var er = gid('b-rate-'+idx);     if (er) er.textContent = (c.rate * 100).toFixed(0) + '%';
+  var erf= gid('b-ref-'+idx);      if (erf) erf.textContent = fmt(c.refFee);
+  var erg= gid('b-refgst-'+idx);   if (erg) erg.textContent = fmt(c.refGst);
+  var ecf= gid('b-close-'+idx);    if (ecf) ecf.textContent = fmt(c.cFee);
+  var ecg= gid('b-closegst-'+idx); if (ecg) ecg.textContent = fmt(c.cGst);
+  var esh= gid('b-ship-'+idx);     if (esh) esh.textContent = fmt(c.ship);
+  var etot= gid('b-total-'+idx);   if (etot) etot.textContent = fmt(c.totalCost);
+  var efi= gid('fee-summary-'+idx); if (efi) efi.textContent = 'Total cost: ' + fmt(c.totalCost);
+
+  // List price
+  var lp = gid('lp-'+idx); if (lp) lp.textContent = fmt(c.listPrice);
+
+  // ─── FIXED: Profit chips with tooltip showing desired vs actual ───
+  var cc = c.profit >= 30 ? 'good' : c.profit >= 15 ? 'good' : c.profit >= 5 ? 'warn' : 'bad';
+  
+  // Profit chip with tooltip
+  var epp = gid('pc-profit-' + idx); 
+  if (epp) { 
+    epp.textContent = fmt(Math.round(c.profit));
+    // Add tooltip if desired and actual differ
+    if (desiredProfit !== Math.round(c.profit)) {
+      epp.setAttribute('data-tooltip', `Desired: ${fmt(desiredProfit)} · After rounding: ${fmt(Math.round(c.profit))}`);
+    } else {
+      epp.setAttribute('data-tooltip', `Profit: ${fmt(Math.round(c.profit))}`);
+    }
+    epp.className = 'pc-val ' + cc; 
+  }
+  
+  // Margin chip
+  var epm = gid('pc-pct-' + idx);    
+  if (epm) { 
+    epm.textContent = c.margin + '%';     
+    epm.className = 'pc-val ' + cc; 
+  }
+  
+  // ROI chip
+  var epr = gid('pc-roi-' + idx);    
+  if (epr) { 
+    epr.textContent = c.roi + '%';        
+    epr.className = 'pc-val ' + cc; 
+  }
+
+  // List sub
+  var ls2 = gid('ls-'+idx);
+  if (ls2) {
+    if (mkt) {
+      if (c.listPrice <= mkt.avg) {
+        ls2.textContent = '✓ ' + fmt(mkt.avg - c.listPrice) + ' below market avg';
+        ls2.className = 'list-sub good';
+      } else if (c.listPrice <= mkt.max) {
+        ls2.textContent = '↑ ' + fmt(c.listPrice - mkt.avg) + ' above avg — still possible';
+        ls2.className = 'list-sub warn';
+      } else {
+        ls2.textContent = '✗ ' + fmt(c.listPrice - mkt.max) + ' above highest — hard to sell';
+        ls2.className = 'list-sub bad';
+      }
+    } else {
+      ls2.textContent = ''; ls2.className = 'list-sub';
+    }
+  }
+
+  // Quick stats
+  var qr = gid('qs-roi-'+idx);
+  if (qr) { qr.textContent = c.roi + '%'; qr.className = 'stat-value ' + (c.roi >= 20 ? 'good' : c.roi >= 10 ? 'warn' : 'bad'); }
+  var qb = gid('qs-beat-'+idx);
+  if (qb && mkt) { var diff = c.listPrice - mkt.avg; qb.textContent = diff < 0 ? fmt(-diff) + ' below' : fmt(diff) + ' above'; qb.className = 'stat-value ' + (diff < 0 ? 'good' : 'warn'); }
+  var qd = gid('qs-demand-'+idx);
+  if (qd && mkt) { qd.textContent = mkt.sellers && mkt.sellers.length ? mkt.sellers.length + ' sellers' : '—'; qd.className = 'stat-value'; }
+
+  // Positioning guide
+  var pg2 = gid('pos-'+idx);
+  if (pg2) {
+    pg2.innerHTML = '';
+    if (mkt) {
+      var entryPrice   = Math.ceil(mkt.min * 0.95 / 10) * 10 - 1;
+      var sweetPrice   = Math.ceil(mkt.avg * 0.92 / 10) * 10 - 1;
+      var premiumPrice = Math.ceil(mkt.max * 0.95 / 10) * 10 - 1;
+      var zoneDesc;
+      if (c.listPrice <= entryPrice + 20)      zoneDesc = 'Entry zone — great for first reviews!';
+      else if (c.listPrice <= sweetPrice + 30) zoneDesc = 'Sweet spot — safe and competitive';
+      else if (c.listPrice <= premiumPrice)    zoneDesc = 'Premium zone — needs strong packaging';
+      else                                     zoneDesc = 'Above premium — very tough as new seller';
+
+      var rows = [
+        { cls:'entry',   icon:'🟢', name:'Entry Price', desc:'Just below cheapest — best for first reviews',  price:entryPrice   },
+        { cls:'sweet',   icon:'🎯', name:'Sweet Spot',  desc:'8% below avg — safe zone, decent margin',       price:sweetPrice   },
+        { cls:'premium', icon:'👑', name:'Premium',     desc:'Near highest — try after 100+ reviews',         price:premiumPrice },
+        { cls:'yours',   icon:'📦', name:'Your Price',  desc:zoneDesc,                                        price:c.listPrice  }
+      ];
+      for (var ri = 0; ri < rows.length; ri++) {
+        var r    = rows[ri];
+        var row  = el('div',  'pos-row ' + r.cls);
+        var icon = el('span', 'pos-icon', r.icon);
+        var info = el('div',  'pos-info');
+        var nm   = el('div',  'pos-name', r.name);
+        var ds   = el('div',  'pos-desc', r.desc);
+        info.appendChild(nm); info.appendChild(ds);
+        var pr = el('div', 'pos-price', fmt(r.price));
+        row.appendChild(icon); row.appendChild(info); row.appendChild(pr);
+        pg2.appendChild(row);
+      }
+    }
+  }
+}
+
+// ─── BUILD SLIDERS ────────────────────────────────────────────────────────────
+function buildSliders() {
+  var wrap = gid('sliders'); wrap.innerHTML = '';
+  for (var i = 0; i < WEIGHTS.length; i++) {
+    (function(w) {
+      var row = el('div', 'slider-row');
+      var tag = el('span', 'slider-tag', w.label);
+      var rng = document.createElement('input');
+      rng.type = 'range'; rng.id = 'gsl-' + w.wg;
+      rng.min = '0'; rng.max = '120'; rng.step = '5'; rng.value = w.profit;
+      var val = el('span', 'profit-val', fmt(w.profit)); val.id = 'gsv-' + w.wg;
+
+      rng.addEventListener('input', function() {
+        val.textContent = fmt(parseInt(rng.value));
+        w.profit = parseInt(rng.value);
+        for (var j = 0; j < PRODUCTS.length; j++) {
+          if ((SEL[j] || DEFAULT_WEIGHT) === w.wg) {
+            var psl = gid('psl-' + j);
+            var ptv = gid('pt-val-' + j);
+            if (psl) psl.value = rng.value;
+            if (ptv) ptv.textContent = fmt(parseInt(rng.value));
+          }
+          updateCard(j);
+        }
+      });
+
+      row.appendChild(tag); row.appendChild(rng); row.appendChild(val);
+      wrap.appendChild(row);
+    })(WEIGHTS[i]);
+  }
+}
+
+// ─── BUILD CARDS ──────────────────────────────────────────────────────────────
+function buildCards() {
+  var grid = gid('grid'); grid.innerHTML = '';
+
+  for (var idx = 0; idx < PRODUCTS.length; idx++) {
+    (function(idx) {
+      var p = PRODUCTS[idx];
+      SEL[idx] = DEFAULT_WEIGHT;
+      var defProfit = getDefaultProfit(DEFAULT_WEIGHT);
+
+      var card = el('div', 'card');
+      card.style.animationDelay = (idx * 0.05) + 's';
+
+      // Header
+      var hdr = el('div', 'card-header');
+      var nw  = el('div');
+      nw.appendChild(el('div', 'card-name',  p.name));
+      nw.appendChild(el('div', 'card-hindi', p.hindi));
+      var bdg = el('div', 'badge badge-gray', '—'); bdg.id = 'badge-' + idx;
+      hdr.appendChild(nw); hdr.appendChild(bdg);
+      card.appendChild(hdr);
+
+      var body = el('div', 'card-body');
+
+      // Cost input
+      var ir  = el('div', 'input-row');
+      var lbl = el('label', null, "Mama's cost");
+      var iw  = el('div', 'inp-wrap');
+      var sym = el('span', 'inp-sym', '₹');
+      var inp = document.createElement('input');
+      inp.type = 'number'; inp.id = 'ci-' + idx; inp.min = '1';
+      inp.placeholder = 'Cost per kg';
+      if (p.cost) inp.value = p.cost;
+      inp.addEventListener('input', function() { updateCard(idx); });
+      iw.appendChild(sym); iw.appendChild(inp);
+      ir.appendChild(lbl); ir.appendChild(iw); ir.appendChild(el('span','kg-label','/ kg'));
+      body.appendChild(ir);
+
+      // Weight tabs
+      var wtabs = el('div', 'wtabs');
+      for (var wi = 0; wi < WEIGHTS.length; wi++) {
+        (function(w) {
+          var tab = el('div', 'wtab' + (w.wg === DEFAULT_WEIGHT ? ' active' : ''), w.label);
+          tab.addEventListener('click', function() {
+            SEL[idx] = w.wg;
+            var all = wtabs.querySelectorAll('.wtab');
+            for (var t = 0; t < all.length; t++) all[t].classList.remove('active');
+            tab.classList.add('active');
+            var gv  = getGlobalProfit(w.wg);
+            var psl = gid('psl-' + idx);
+            var ptv = gid('pt-val-' + idx);
+            if (psl) psl.value = gv;
+            if (ptv) ptv.textContent = fmt(gv);
+            updateCard(idx);
+          });
+          wtabs.appendChild(tab);
+        })(WEIGHTS[wi]);
+      }
+      body.appendChild(wtabs);
+
+      // Per-card profit slider
+      var pt  = el('div', 'profit-target');
+      var pth = el('div', 'pt-header');
+      pth.appendChild(el('span', 'pt-label', '👉 Your profit per pack'));
+      var ptv = el('span', 'pt-val', fmt(defProfit)); ptv.id = 'pt-val-' + idx;
+      pth.appendChild(ptv);
+      var psl = document.createElement('input');
+      psl.type = 'range'; psl.id = 'psl-' + idx;
+      psl.min = '0'; psl.max = '120'; psl.step = '5'; psl.value = defProfit;
+      psl.className = 'full-slider';
+      psl.addEventListener('input', function() {
+        var ptv2 = gid('pt-val-' + idx);
+        if (ptv2) ptv2.textContent = fmt(parseInt(psl.value));
+        updateCard(idx);
+      });
+      var ticks = el('div', 'pt-ticks');
+      var tickLbls = ['₹0','₹30','₹60','₹90','₹120'];
+      for (var ti = 0; ti < tickLbls.length; ti++) ticks.appendChild(el('span', null, tickLbls[ti]));
+      pt.appendChild(pth); pt.appendChild(psl); pt.appendChild(ticks);
+      pt.appendChild(el('p', 'pt-note', 'Drag → price updates instantly'));
+      body.appendChild(pt);
+
+      // Profit chips
+      var ps = el('div', 'profit-summary');
+      var chipDefs = [['pc-profit-'+idx,'YOUR PROFIT'],['pc-pct-'+idx,'MARGIN %'],['pc-roi-'+idx,'ROI']];
+      for (var ci = 0; ci < chipDefs.length; ci++) {
+        var chip = el('div', 'profit-chip');
+        chip.appendChild(el('div', 'pc-label', chipDefs[ci][1]));
+        var cv = el('div', 'pc-val neutral', '—'); cv.id = chipDefs[ci][0];
+        chip.appendChild(cv); ps.appendChild(chip);
+      }
+      body.appendChild(ps);
+
+      // Fee breakdown (collapsible)
+      var det  = document.createElement('details');
+      det.className = 'fee-details';
+      var summ = document.createElement('summary');
+      summ.appendChild(document.createTextNode('📋 Fee breakdown  '));
+      var feeSum = el('span', 'total-inline', ''); feeSum.id = 'fee-summary-' + idx;
+      summ.appendChild(feeSum);
+      det.appendChild(summ);
+
+      var feeRows = el('div', 'fee-rows');
+
+      function makeBrow(cls, lblTxt, amtId, lblId) {
+        var row = el('div', 'brow ' + cls);
+        var l   = el('span', 'lbl', lblTxt); if (lblId) l.id = lblId;
+        var a   = el('span', 'amt', '—'); a.id = amtId;
+        row.appendChild(l); row.appendChild(a); feeRows.appendChild(row);
+      }
+
+      makeBrow('mama', "Mama's cost (250g)", 'b-mama-'+idx, 'b-mama-lbl-'+idx);
+      makeBrow('you',  'Your profit 💰',     'b-you-'+idx);
+
+      var rrow = el('div', 'brow amz');
+      var rlbl = el('span', 'lbl');
+      rlbl.appendChild(document.createTextNode('Amazon referral ('));
+      var rspan = el('span', null, '—'); rspan.id = 'b-rate-' + idx;
+      rlbl.appendChild(rspan);
+      rlbl.appendChild(document.createTextNode(')'));
+      var ramt = el('span', 'amt', '—'); ramt.id = 'b-ref-' + idx;
+      rrow.appendChild(rlbl); rrow.appendChild(ramt); feeRows.appendChild(rrow);
+
+      makeBrow('amz',  'GST on referral (18%)', 'b-refgst-'+idx);
+      makeBrow('amz',  'Closing fee',            'b-close-'+idx);
+      makeBrow('amz',  'GST on closing (18%)',   'b-closegst-'+idx);
+      makeBrow('ship', 'Easy Ship delivery',     'b-ship-'+idx);
+
+      var totRow = el('div', 'fee-total-row');
+      totRow.appendChild(el('span', null, 'Total cost per order'));
+      var totAmt = el('span', 'amt', '—'); totAmt.id = 'b-total-' + idx;
+      totRow.appendChild(totAmt);
+      feeRows.appendChild(totRow);
+      det.appendChild(feeRows);
+      body.appendChild(det);
+
+      // List price box
+      var lb  = el('div', 'list-box');
+      lb.appendChild(el('div', 'list-label', 'List on Amazon at'));
+      var lp  = el('div', 'list-price', '—'); lp.id = 'lp-' + idx;
+      lb.appendChild(lp);
+      var ls  = el('div', 'list-sub', ''); ls.id = 'ls-' + idx;
+      lb.appendChild(ls);
+      body.appendChild(lb);
+
+      // Quick stats
+      var qs = el('div', 'quick-stats');
+      var statDefs = [['qs-roi-'+idx,'ROI on cost'],['qs-beat-'+idx,'vs market avg'],['qs-demand-'+idx,'Competition']];
+      for (var si = 0; si < statDefs.length; si++) {
+        var stat = el('div', 'stat');
+        stat.appendChild(el('div', 'stat-label', statDefs[si][1]));
+        var sv = el('div', 'stat-value', '—'); sv.id = statDefs[si][0];
+        stat.appendChild(sv); qs.appendChild(stat);
+      }
+      body.appendChild(qs);
+
+      // Market box
+      var mb  = el('div', 'market-box');
+      var mbt = el('div', 'market-top');
+      var mtl = el('span', 'market-top-label', 'Competitors (' + wLbl(DEFAULT_WEIGHT) + '):');
+      mtl.id = 'mkt-title-' + idx;
+      var mvs = el('div', 'mvals');
+      var mktKeys = [['min','Cheapest'],['avg','Average'],['max','Highest']];
+      for (var mi = 0; mi < mktKeys.length; mi++) {
+        var d = el('div', 'mval');
+        d.appendChild(el('span', null, mktKeys[mi][1]));
+        var mb2 = el('b', null, '—'); mb2.id = 'm-' + mktKeys[mi][0] + '-' + idx;
+        d.appendChild(mb2); mvs.appendChild(d);
+      }
+      mbt.appendChild(mtl); mbt.appendChild(mvs); mb.appendChild(mbt);
+      var mn = el('div', 'market-note', ''); mn.id = 'mkt-note-' + idx;
+      mb.appendChild(mn);
+      body.appendChild(mb);
+
+      // Positioning guide
+      body.appendChild(el('div', 'pos-title', 'Where should you position?'));
+      var pg = el('div', 'pos-guide', ''); pg.id = 'pos-' + idx;
+      body.appendChild(pg);
+
+      card.appendChild(body);
+      grid.appendChild(card);
+      updateCard(idx);
+    })(idx);
+  }
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function openModal(idx, wg) {
+  var p   = PRODUCTS[idx];
+  var mkt = getMkt(p.name, wg);
+  if (!mkt || !mkt.sellers || !mkt.sellers.length) {
+    alert('No seller data yet — run the scraper first!'); return;
+  }
+  gid('modalTitle').textContent = p.name + ' — ' + wLbl(wg) + ' competitors';
+  gid('modalSub').textContent   = mkt.is_premium
+    ? '⭐ ' + mkt.premium_count + ' premium sellers (4.0+ stars, 250+ reviews)'
+    : '⚠️ Showing all sellers';
+  var body = gid('modalBody'); body.innerHTML = '';
+  for (var i = 0; i < mkt.sellers.length; i++) {
+    var s   = mkt.sellers[i];
+    var row = el('div', 'seller-row');
+    var info= el('div');
+    info.appendChild(el('div', 'seller-brand', s.brand || '—'));
+    info.appendChild(el('div', 'seller-title', s.title || ''));
+    info.appendChild(el('div', 'seller-meta',  '⭐ ' + (s.rating || '—') + '  ·  ' + (s.reviews ? s.reviews.toLocaleString() + ' reviews' : '—')));
+    var price = el('div', 'seller-price', s.price ? fmt(s.price) : '—');
+    row.appendChild(info); row.appendChild(price);
+    body.appendChild(row);
+  }
+  gid('sellerModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  gid('sellerModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+gid('sellerModal').addEventListener('click', function(e) { if (e.target === gid('sellerModal')) closeModal(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+async function loadPrices() {
+  try {
+    var res = await fetch('market_prices.json');
+    if (!res.ok) throw new Error();
+    MARKET = await res.json();
+    var fp = Object.values(MARKET)[0] || {};
+    var fw = fp['250'] || fp['200'] || Object.values(fp)[0] || {};
+    var ts = fw.fetched_at ? '  ·  ' + fw.fetched_at : '';
+    gid('banner').className = 'banner live';
+    gid('banner-text').textContent = '✅ Live Amazon.in prices loaded' + ts;
+  } catch(e) {
+    MARKET = null;
+    gid('banner').className = 'banner fallback';
+    gid('banner-text').textContent = '⚠️ Estimated prices — run scraper for live data';
+  }
+  buildSliders();
+  buildCards();
+}
+
+loadPrices();
+</script>
+</body>
+</html>

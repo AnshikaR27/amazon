@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Should Anshika Charge?</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root {
+  --ink:#1a1410; --ink2:#4a3f32; --ink3:#8a7a68;
+  --paper:#fdfaf5; --paper2:#f5efe4; --border:#ddd3c0;
+  --accent:#b84000; --green:#1a6235; --green-bg:#edf7f1; --green-bd:#9fd4b5;
+  --amber:#c97a00; --yellow-bg:#fef6e4; --yellow-bd:#f0c870;
+  --red:#a81c1c; --red-bg:#fdf0f0; --red-bd:#f0aaaa;
+  --blue:#1a4f90;
+  --mono:'DM Mono',monospace; --serif:'Fraunces',serif; --sans:'DM Sans',sans-serif;
+}
+body { font-family:var(--sans); background:var(--paper); color:var(--ink); padding:40px 20px 80px; line-height:1.6; }
+.wrap { max-width:820px; margin:0 auto; }
+
+.page-header { margin-bottom:36px; }
+.page-header h1 { font-family:var(--serif); font-size:36px; font-weight:700; line-height:1.1; margin-bottom:8px; }
+.page-header h1 em { font-style:italic; color:var(--accent); }
+.page-header p { font-family:var(--mono); font-size:12px; color:var(--ink3); }
+
+/* MODEL CARDS */
+.models { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:28px; }
+.model-card {
+  border:2px solid var(--border); border-radius:14px; padding:18px;
+  background:var(--paper); cursor:pointer; transition:all .2s; position:relative;
+}
+.model-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 20px rgba(80,50,20,.1); }
+.model-card.active { border-color:var(--accent); background:var(--paper2); }
+.model-card.recommended::after {
+  content:'RECOMMENDED'; position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+  background:var(--accent); color:white; font-family:var(--mono); font-size:9px;
+  padding:3px 10px; border-radius:100px; letter-spacing:1px; white-space:nowrap;
+}
+.model-icon { font-size:24px; margin-bottom:8px; }
+.model-name { font-family:var(--serif); font-size:18px; font-weight:700; margin-bottom:4px; }
+.model-desc { font-size:12px; color:var(--ink3); line-height:1.5; }
+.model-eg   { font-family:var(--mono); font-size:11px; color:var(--accent); margin-top:8px; font-weight:500; }
+
+/* CALCULATOR */
+.calculator { background:var(--paper2); border:1.5px solid var(--border); border-radius:16px; padding:24px; margin-bottom:28px; }
+.calc-title { font-family:var(--serif); font-size:22px; font-weight:700; margin-bottom:20px; }
+.slider-group { margin-bottom:18px; }
+.slider-label { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.slider-label span { font-size:13px; color:var(--ink2); font-weight:500; }
+.slider-label strong { font-family:var(--mono); font-size:15px; color:var(--accent); }
+input[type=range] { width:100%; -webkit-appearance:none; height:4px; border-radius:4px; background:var(--border); outline:none; cursor:pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--accent); border:2px solid white; box-shadow:0 0 0 2px var(--accent); cursor:pointer; }
+
+/* RESULTS */
+.results { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:20px; }
+.result-card { background:white; border:1.5px solid var(--border); border-radius:10px; padding:14px; text-align:center; }
+.result-label { font-family:var(--mono); font-size:9px; color:var(--ink3); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.result-val   { font-family:var(--mono); font-size:22px; font-weight:700; color:var(--ink); }
+.result-val.green  { color:var(--green); }
+.result-val.accent { color:var(--accent); }
+
+/* BREAKDOWN */
+.breakdown { margin-top:20px; }
+.breakdown-title { font-family:var(--mono); font-size:10px; color:var(--ink3); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:10px; }
+.brow { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-radius:7px; margin-bottom:4px; font-size:13px; }
+.brow.sale  { background:#eef4ff; }
+.brow.fee   { background:var(--yellow-bg); }
+.brow.mama  { background:#f0eaff; }
+.brow.you   { background:var(--green-bg); font-weight:600; }
+.brow .lbl  { color:var(--ink2); }
+.brow .amt  { font-family:var(--mono); font-weight:600; }
+.brow.you .amt { color:var(--green); font-size:15px; }
+
+/* GROWTH TABLE */
+.growth { margin-bottom:28px; }
+.growth h2 { font-family:var(--serif); font-size:24px; font-weight:700; margin-bottom:16px; }
+.gtable { width:100%; border-collapse:collapse; border-radius:10px; overflow:hidden; font-size:13px; }
+.gtable th { background:var(--ink); color:white; padding:10px 14px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:1px; text-align:right; }
+.gtable th:first-child { text-align:left; }
+.gtable td { padding:10px 14px; font-family:var(--mono); border-bottom:1px solid var(--border); text-align:right; }
+.gtable td:first-child { text-align:left; font-weight:600; }
+.gtable tr:last-child td { border-bottom:none; }
+.gtable tr:nth-child(even) td { background:var(--paper2); }
+.gtable tr.hl td { background:var(--green-bg) !important; }
+.you-col { color:var(--accent); font-weight:700; }
+
+/* PHASES */
+.phases { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:28px; }
+.phase { border-radius:14px; padding:20px; border:1.5px solid; }
+.phase.now   { background:var(--yellow-bg); border-color:var(--yellow-bd); }
+.phase.later { background:var(--green-bg);  border-color:var(--green-bd); }
+.phase-tag { font-family:var(--mono); font-size:9px; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; opacity:.7; }
+.phase h3 { font-family:var(--serif); font-size:19px; font-weight:700; margin-bottom:6px; }
+.phase p  { font-size:13px; line-height:1.6; color:var(--ink2); }
+.phase-num { font-family:var(--mono); font-size:18px; font-weight:700; color:var(--accent); margin-top:10px; }
+
+/* RULES */
+.rule-box { background:var(--ink); color:white; border-radius:14px; padding:22px 24px; }
+.rule-box h3 { font-family:var(--serif); font-size:20px; margin-bottom:14px; color:#fbbf24; }
+.rule { display:flex; gap:12px; margin-bottom:10px; align-items:flex-start; font-size:14px; line-height:1.6; }
+.rule-icon { font-size:18px; flex-shrink:0; margin-top:2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-header">
+    <h1>How should <em>Anshika</em> charge?</h1>
+    <p>3 models explained, with real numbers you can play with</p>
+  </div>
+
+  <div class="models">
+    <div class="model-card" onclick="setModel('flat')" id="card-flat">
+      <div class="model-icon">📅</div>
+      <div class="model-name">Flat Monthly</div>
+      <div class="model-desc">Fixed amount every month regardless of how many orders come in. Safe for you, but mama may feel she's paying even when sales are slow.</div>
+      <div class="model-eg">e.g. ₹4,000/month</div>
+    </div>
+    <div class="model-card recommended active" onclick="setModel('rev')" id="card-rev">
+      <div class="model-icon">📈</div>
+      <div class="model-name">Revenue Share</div>
+      <div class="model-desc">You take % of every rupee that comes in after Amazon fees. Mama pays nothing if nothing sells. You earn more when the store grows.</div>
+      <div class="model-eg">e.g. 10% of net sales</div>
+    </div>
+    <div class="model-card" onclick="setModel('per')" id="card-per">
+      <div class="model-icon">📦</div>
+      <div class="model-name">Per Order</div>
+      <div class="model-desc">Fixed cut per order shipped. Simple to calculate but penalises you on high-value orders and doesn't scale well.</div>
+      <div class="model-eg">e.g. ₹8/order</div>
+    </div>
+  </div>
+
+  <div class="calculator">
+    <div class="calc-title">🧮 Type in your actual numbers</div>
+    <div style="font-family:var(--mono);font-size:11px;color:var(--ink3);margin-bottom:20px;">Open Amazon Seller Central → Payments → copy the exact figures below. No estimation needed.</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+      <div>
+        <div style="font-size:12px;color:var(--ink3);font-weight:600;margin-bottom:6px;">Total gross sales this month (₹)</div>
+        <div style="position:relative;">
+          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:13px;color:var(--ink3);">₹</span>
+          <input type="number" id="inp-gross" value="42000" min="0" step="100"
+            style="width:100%;padding:10px 10px 10px 28px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);background:white;outline:none;"
+            onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"
+            oninput="recalc()">
+        </div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:4px;">From: Seller Central → Payments → Total Sales</div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--ink3);font-weight:600;margin-bottom:6px;">Amazon fees charged (₹)</div>
+        <div style="position:relative;">
+          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:13px;color:var(--ink3);">₹</span>
+          <input type="number" id="inp-fees" value="11340" min="0" step="100"
+            style="width:100%;padding:10px 10px 10px 28px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);background:white;outline:none;"
+            onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"
+            oninput="recalc()">
+        </div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:4px;">From: Seller Central → Payments → Fee Preview</div>
+      </div>
+    </div>
+
+    <div id="model-control"></div>
+
+    <div class="results">
+      <div class="result-card"><div class="result-label">Gross sales</div><div class="result-val" id="r-gross">—</div></div>
+      <div class="result-card"><div class="result-label">Mama keeps</div><div class="result-val green" id="r-mama">—</div></div>
+      <div class="result-card"><div class="result-label">Your cut 💸</div><div class="result-val accent" id="r-you">—</div></div>
+    </div>
+    <div class="breakdown" id="breakdown"></div>
+  </div>
+
+  <div class="growth">
+    <h2>What you'd make as the store grows</h2>
+    <table class="gtable" id="gtable"></table>
+  </div>
+
+  <div class="phases">
+    <div class="phase now">
+      <div class="phase-tag">📍 Right now — Month 1 to 6</div>
+      <h3>Revenue Share Only</h3>
+      <p>Charge <b>10% of net sales</b> (after Amazon fees, not gross). Mama pays nothing when nothing sells — zero risk for her. You're motivated to push for growth.</p>
+      <div class="phase-num">10% of net sales</div>
+    </div>
+    <div class="phase later">
+      <div class="phase-tag">🚀 Later — Month 7 onwards</div>
+      <h3>Retainer + Small Share</h3>
+      <p>Once the store is proven, move to <b>₹4,000/month + 5%</b>. Retainer protects you when sales dip. The share keeps you invested in growing it further.</p>
+      <div class="phase-num">₹4,000 + 5% of net</div>
+    </div>
+  </div>
+
+  <div class="rule-box">
+    <h3>⚠️ 3 rules to avoid family awkwardness</h3>
+    <div class="rule"><span class="rule-icon">📝</span><span><b>Write it down.</b> A WhatsApp message is enough — "I manage Amazon, I take 10% of net sales every month." Get a thumbs up. That's a deal.</span></div>
+    <div class="rule"><span class="rule-icon">📊</span><span><b>Show a monthly statement.</b> Open Seller Central → Payments. Copy gross sales and total fees. Net = Gross − Fees. Your cut = 10% of net. Two numbers, one subtraction — mama sees the math, no surprises.</span></div>
+    <div class="rule"><span class="rule-icon">🔄</span><span><b>Review at 6 months.</b> If you've grown the store, renegotiate upward. If not, figure out why together — don't just silently absorb the cost.</span></div>
+  </div>
+
+</div>
+
+<script>
+let model = 'rev', pct = 10, flat = 4000, perOrd = 8;
+
+function setModel(m) {
+  model = m;
+  ['flat','rev','per'].forEach(k => document.getElementById('card-'+k).classList.toggle('active', k===m));
+  buildControl();
+  recalc();
+}
+
+function buildControl() {
+  const el = document.getElementById('model-control');
+  if (model === 'rev') {
+    el.innerHTML = `<div class="slider-group" style="margin-top:4px;margin-bottom:4px;">
+      <div class="slider-label"><span>Your revenue share %</span><strong id="pct-lbl">${pct}%</strong></div>
+      <input type="range" id="pct-sl" min="3" max="20" step="1" value="${pct}" oninput="pct=+this.value;document.getElementById('pct-lbl').textContent=pct+'%';recalc()">
+    </div>`;
+  } else if (model === 'flat') {
+    el.innerHTML = `<div class="slider-group" style="margin-top:4px;margin-bottom:4px;">
+      <div class="slider-label"><span>Your flat monthly fee</span><strong id="flat-lbl">₹${flat.toLocaleString('en-IN')}</strong></div>
+      <input type="range" id="flat-sl" min="1000" max="15000" step="500" value="${flat}" oninput="flat=+this.value;document.getElementById('flat-lbl').textContent='₹'+flat.toLocaleString('en-IN');recalc()">
+    </div>`;
+  } else {
+    el.innerHTML = `<div style="margin-top:4px;margin-bottom:16px;">
+      <div style="font-size:12px;color:var(--ink3);font-weight:600;margin-bottom:6px;">Number of orders this month</div>
+      <input type="number" id="inp-orders" value="150" min="1" step="1"
+        style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);background:white;outline:none;"
+        onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"
+        oninput="recalc()">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:4px;">From: Seller Central → Manage Orders → count</div>
+      <div class="slider-label" style="margin-top:14px;"><span>Your cut per order (₹)</span><strong id="per-lbl">₹${perOrd}</strong></div>
+      <input type="range" id="per-sl" min="2" max="30" step="1" value="${perOrd}" oninput="perOrd=+this.value;document.getElementById('per-lbl').textContent='₹'+perOrd;recalc()">
+    </div>`;
+  }
+}
+
+function fmt(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+function recalc() {
+  const gross    = +document.getElementById('inp-gross').value || 0;
+  const amzFees  = +document.getElementById('inp-fees').value  || 0;
+  const net      = gross - amzFees;
+
+  let yourCut;
+  if (model === 'rev') {
+    yourCut = net * pct / 100;
+  } else if (model === 'flat') {
+    yourCut = flat;
+  } else {
+    const orders = +(document.getElementById('inp-orders')?.value || 150);
+    yourCut = orders * perOrd;
+  }
+
+  const mamaKeeps = net - yourCut;
+  const feePct    = gross > 0 ? ((amzFees / gross) * 100).toFixed(1) : 0;
+
+  document.getElementById('r-gross').textContent = fmt(gross);
+  document.getElementById('r-mama').textContent  = fmt(mamaKeeps);
+  document.getElementById('r-you').textContent   = fmt(yourCut);
+
+  let desc = model === 'rev'  ? `${pct}% of ${fmt(net)} net`
+           : model === 'flat' ? `Fixed monthly retainer`
+           :                    `${document.getElementById('inp-orders')?.value || 150} orders × ₹${perOrd}`;
+
+  document.getElementById('breakdown').innerHTML = `
+    <div class="breakdown-title">Exact breakdown this month</div>
+    <div class="brow sale"><span class="lbl">Gross sales (exact from Seller Central)</span><span class="amt">${fmt(gross)}</span></div>
+    <div class="brow fee"><span class="lbl">Amazon fees (exact from Seller Central — ${feePct}% of gross)</span><span class="amt">−${fmt(amzFees)}</span></div>
+    <div class="brow sale"><span class="lbl">Net sales — what lands in mama's bank</span><span class="amt">${fmt(net)}</span></div>
+    <div class="brow mama"><span class="lbl">Mama keeps after your cut</span><span class="amt">${fmt(mamaKeeps)}</span></div>
+    <div class="brow you"><span class="lbl">Your cut — ${desc}</span><span class="amt">${fmt(yourCut)}</span></div>`;
+
+  buildGrowthTable(net);
+}
+
+function buildGrowthTable(currentNet) {
+  // Show a projection table based on net sales milestones
+  const milestones = [5000, 10000, 20000, 30000, 50000, 75000, 100000];
+  let html = `<tr>
+    <th>Net sales/month</th>
+    <th>Mama keeps</th>
+    <th>Your cut — 10% share</th>
+    <th>Your cut — ₹4k + 5%</th>
+  </tr>`;
+  milestones.forEach(net => {
+    const cut1 = net * 0.10;
+    const cut2 = 4000 + net * 0.05;
+    const mama = net - cut1;
+    // highlight the row closest to current net
+    const diff = Math.abs(net - currentNet);
+    const hl   = diff < 8000 ? ' class="hl"' : '';
+    html += `<tr${hl}>
+      <td>${fmt(net)}</td>
+      <td>${fmt(mama)}</td>
+      <td class="you-col">${fmt(cut1)}</td>
+      <td class="you-col">${fmt(cut2)}</td>
+    </tr>`;
+  });
+  document.getElementById('gtable').innerHTML = html;
+}
+
+buildControl();
+recalc();
+</script>
+</body>
+</html>
